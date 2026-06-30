@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Premium Shopping Store</title>
+
+<style>
+/* --- 1. GLOBAL & THEME STYLING --- */
+:root {
+    --primary-color: #3b82f6; /* Modern Royal Blue */
+    --primary-hover: #1d4ed8;
+    --success-color: #10b981; /* Emerald Green */
+    --success-hover: #047857;
+    --danger-color: #ef4444;
+    --dark-bg: #222222;
+    --light-bg: #f8fafc;
+    --text-main: #334155;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+}
+
+header {
+    background: var(--dark-bg);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+#search {
+    width: 50%;
+    padding: 12px 20px;
+    margin-top: 15px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+#search:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* --- 2. SCREENS DISPLAY MANAGEMENT --- */
+#shopPage, #paymentPage, #successPage, #loginFormSection, #signupFormSection {
+    display: none;
+}
+#welcomePage {
+    display: block; /* Shows first */
+}
+
+/* --- 3. WELCOME & AUTH CARD STYLING --- */
+.auth-container {
+    max-width: 450px;
+    margin: 60px auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.auth-container h1 {
+    color: #222;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.auth-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    background: #e2e8f0;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--text-main);
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 0;
+    transition: all 0.2s ease;
+}
+.tab-btn.active {
+    background: white;
+    color: var(--primary-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+/* Buttons global layout */
+button {
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+.btn-block {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+}
+.btn-primary { background: var(--primary-color); color: white; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success-color); color: white; }
+.btn-success:hover { background: var(--success-hover); }
+
+/* --- 4. PRODUCTS & GRID STYLING (2 PER ROW) --- */
+.container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+    max-width: 900px;
+    margin: auto;
+    margin-bottom: 140px; /* Space for fixed cart */
+}
+
+.product {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px gray;
+    transition: transform 0.2s ease;
+}
+.product:hover {
+    transform: translateY(-5px);
+}
+
+.product img {
+    width: 150px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product h3 { margin: 10px 0 5px 0; color: #222; }
+.product p { color: #555; font-size: 14px; margin: 0 0 8px 0; }
+.price-tag { font-size: 16px; font-weight: bold; color: #222; margin-bottom: 8px; }
+
+/* --- 5. FIXED CART PANEL --- */
+.cart {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    background: white;
+    padding: 15px;
+    width: 260px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+    max-height: 50vh;
+    overflow-y: auto;
+    z-index: 100;
+}
+.cart h3 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+
+.remove {
+    background: var(--danger-color);
+    color: white;
+    padding: 3px 8px;
+    font-size: 12px;
+    float: right;
+    border-radius: 3px;
+}
+
+#cartList li {
+    margin-bottom: 10px;
+    list-style: none;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    font-size: 14px;
+}
+
+/* --- 6. SUCCESS & INVOICE STYLING --- */
+.receipt-details {
+    text-align: left;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border: 1px dashed #555;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    background: #f1f1f1;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.payment-option input {
+    margin-right: 15px;
+    transform: scale(1.2);
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 1. WELCOME / LOGIN / SIGNUP SCREEN ================= -->
+<div id="welcomePage">
+    <div class="auth-container">
+        <h1>Welcome to Shopping Hub</h1>
+        <p style="color: #64748b; margin-bottom: 25px;">Discover amazing products at best prices</p>
+        
+        <div class="auth-tabs">
+            <button class="tab-btn active" id="loginTab" onclick="showAuthTab('login')">Login</button>
+            <button class="tab-btn" id="signupTab" onclick="showAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM SECTION -->
+        <div id="loginFormSection" style="display: block;">
+            <div class="form-group">
+                <label>Username / Registered Name</label>
+                <input type="text" id="loginUser" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password">
+            </div>
+            <button class="btn-block btn-primary" onclick="handleLogin()">Sign In & Shop</button>
+        </div>
+
+        <!-- SIGNUP FORM SECTION -->
+        <div id="signupFormSection">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="regPhone" placeholder="Enter 10-digit number">
+            </div>
+            <div class="form-group">
+                <label>Create Password</label>
+                <input type="password" id="regPass" placeholder="Choose a password">
+            </div>
+            <button class="btn-block btn-success" onclick="handleSignup()">Create Account</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ================= 2. MAIN SHOP PAGE ================= -->
+<div id="shopPage">
+    <header>
+        <h2>My Shopping Store</h2>
+        <div id="welcomeMessage" style="font-size: 15px; margin-top: 5px; color: #74ebd5;"></div>
+        <input type="text" id="search" placeholder="Search products..." onkeyup="searchProduct()">
+    </header>
+
+    <div class="container" id="productList">
+        <div class="product">
+            <img src="images/mobile.jpg">
+            <h3>Mobile</h3>
+            <p>High performance smartphone with good camera</p>
+            <div class="price-tag">₹10000</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Mobile',10000)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/laptop.jpg">
+            <h3>Laptop</h3>
+            <p>Fast processing laptop for study & work</p>
+            <div class="price-tag">₹50000</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Laptop',50000)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/headphones.jpg">
+            <h3>Headphones</h3>
+            <p>Clear sound with deep bass quality</p>
+            <div class="price-tag">₹2000</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Headphones',2000)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/shoes.jpg">
+            <h3>Shoes</h3>
+            <p>Comfortable running and casual shoes</p>
+            <div class="price-tag">₹2500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Shoes',2500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/bag.jpg">
+            <h3>Bag</h3>
+            <p>Durable backpack for college and travel</p>
+            <div class="price-tag">₹1500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Bag',1500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/camera.jpg">
+            <h3>Camera</h3>
+            <p>HD camera for photography lovers</p>
+            <div class="price-tag">₹40000</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Camera',40000)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/tablet.jpg">
+            <h3>Tablet</h3>
+            <p>Portable device for study and entertainment</p>
+            <div class="price-tag">₹12000</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Tablet',12000)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/mouse.jpg">
+            <h3>Mouse</h3>
+            <p>Wireless mouse with smooth control</p>
+            <div class="price-tag">₹500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Mouse',500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/keyboard.jpg">
+            <h3>Mechanical Keyboard</h3>
+            <p>RGB backlit mechanical keyboard for typing & gaming</p>
+            <div class="price-tag">₹2500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Mechanical Keyboard',2500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/monitor.jpg">
+            <h3>LED Monitor</h3>
+            <p>24-inch Full HD bezel-less display</p>
+            <div class="price-tag">₹8500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('LED Monitor',8500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/powerbank.jpg">
+            <h3>Power Bank</h3>
+            <p>20000mAh fast charging power bank</p>
+            <div class="price-tag">₹1500</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Power Bank',1500)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/smartbulb.jpg">
+            <h3>Smart Bulb</h3>
+            <p>16 million colors Wi-Fi smart LED bulb</p>
+            <div class="price-tag">₹600</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Smart Bulb',600)">Add</button>
+        </div>
+        <div class="product">
+            <img src="images/fitnessband.jpg">
+            <h3>Fitness Band</h3>
+            <p>AMOLED display fitness tracker with heart monitor</p>
+            <div class="price-tag">₹1999</div>
+            <button class="btn-success" style="background: green;" onclick="addToCart('Fitness Band',1999)">Add</button>
+        </div>
+    </div>
+
+    <!-- CART PANEL -->
+    <div class="cart">
+        <h3>Cart</h3>
+        <ul id="cartList" style="padding:0;"></ul>
+        <p><strong>Total: ₹<span id="total">0</span></strong></p>
+        <button class="btn-block" style="background:blue; color:white; margin-top:10px;" onclick="goToPay()">Proceed to Pay</button>
+    </div>
+</div>
+
+
+<!-- ================= 3. PAYMENT & ADDRESS PAGE ================= -->
+<div id="paymentPage">
+    <div class="auth-container" style="max-width: 500px; text-align: left;">
+        <h2>Shipping & Payment</h2>
+        <p>Amount to Pay: <strong style="color: green;">₹<span id="paymentAmount">0</span></strong></p>
+        <hr>
+        
+        <h3>1. Delivery Address</h3>
+        <div class="form-group">
+            <label>Flat / House No / Area</label>
+            <input type="text" id="shippingAddress" placeholder="e.g., Flat 402, Sai Residency">
+        </div>
+        <div class="form-group">
+            <label>City & Pincode</label>
+            <input type="text" id="shippingCity" placeholder="e.g., Hyderabad - 500016">
+        </div>
+        
+        <h3>2. Choose Payment Mode</h3>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="PhonePe" checked> PhonePe
+        </label>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="Google Pay"> Google Pay
+        </label>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="Cash on Delivery"> Cash on Delivery
+        </label>
+        
+        <button class="btn-block btn-primary" style="margin-top: 20px;" onclick="processFinalPayment()">Pay Now</button>
+        <button class="btn-block" style="background: #777; color: white; margin-top: 10px;" onclick="backToShop()">Cancel</button>
+    </div>
+</div>
+
+
+<!-- ================= 4. SUCCESS PAGE WITH INVOICE ================= -->
+<div id="successPage">
+    <div class="auth-container" style="max-width: 600px;">
+        <div style="color: green; font-size: 40px; margin-bottom: 10px;">🎉</div>
+        <h2 style="color: green; margin-top: 0;">Payment Successful!</h2>
+        <p>Your order has been placed successfully.</p>
+        
+        <div class="receipt-details">
+            <h3 style="text-align: center; margin-top: 0;">ORDER RECEIPT</h3>
+            <hr style="border: 1px dashed #555;">
+            
+            <p><strong>Date & Time:</strong> <span id="receiptDateTime"></span></p>
+            <p><strong>Payment Method:</strong> <span id="receiptPaymentMode"></span></p>
+            
+            <hr style="border: 1px dashed #555;">
+            <h4>Customer Details:</h4>
+            <p><strong>Name:</strong> <span id="receiptCustomerName"></span></p>
+            <p><strong>Phone:</strong> <span id="receiptCustomerPhone"></span></p>
+            <p><strong>Delivery Address:</strong> <span id="receiptAddress"></span></p>
+            
+            <hr style="border: 1px dashed #555;">
+            <h4>Purchased Items:</h4>
+            <ul id="purchasedItemsList" style="padding-left: 20px;"></ul>
+            
+            <hr style="border: 1px solid #222;">
+            <p style="font-size: 18px;"><strong>Total Amount Paid:</strong> <span style="float: right; font-weight: bold;">₹<span id="finalTotal"></span></span></p>
+        </div>
+        
+        <!-- ఇక్కడ onclick ని continueShopping() కి మార్చాము -->
+        <button class="btn-primary" style="margin-top:20px; padding: 12px 25px;" onclick="continueShopping()">Continue Shopping</button>
+    </div>
+</div>
+
+
+<!-- ================= JAVASCRIPT CONTROLLER ================= -->
+<script>
+let globalUser = { name: "Guest User", phone: "Not Provided" };
+let cart = [];
+let total = 0;
+
+function showAuthTab(type) {
+    let loginTab = document.getElementById("loginTab");
+    let signupTab = document.getElementById("signupTab");
+    let loginForm = document.getElementById("loginFormSection");
+    let signupForm = document.getElementById("signupFormSection");
+
+    if(type === 'login') {
+        loginTab.classList.add("active");
+        signupTab.classList.remove("active");
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+    } else {
+        signupTab.classList.add("active");
+        loginTab.classList.remove("active");
+        signupForm.style.display = "block";
+        loginForm.style.display = "none";
+    }
+}
+
+function handleSignup() {
+    let name = document.getElementById("regName").value.trim();
+    let phone = document.getElementById("regPhone").value.trim();
+    let pass = document.getElementById("regPass").value.trim();
+    
+    if(name === "" || phone === "" || pass === "") {
+        alert("Please fill in all the fields!");
+        return;
+    }
+    if(phone.length < 10) {
+        alert("Please enter a valid 10-digit mobile number!");
+        return;
+    }
+
+    globalUser.name = name;
+    globalUser.phone = phone;
+    enterShop();
+}
+
+function handleLogin() {
+    let name = document.getElementById("loginUser").value.trim();
+    let pass = document.getElementById("loginPass").value.trim();
+    
+    if(name === "" || pass === "") {
+        alert("Please enter both Username and Password!");
+        return;
+    }
+    
+    globalUser.name = name;
+    globalUser.phone = "Verified Via Login"; 
+    enterShop();
+}
+
+function enterShop() {
+    document.getElementById("welcomePage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+    document.getElementById("welcomeMessage").innerText = `Welcome, ${globalUser.name}`;
+}
+
+function addToCart(name, price){
+    cart.push({name,price});
+    total += price;
+    updateCart();
+}
+
+function removeItem(index){
+    total -= cart[index].price;
+    cart.splice(index,1);
+    updateCart();
+}
+
+function updateCart(){
+    let list = document.getElementById("cartList");
+    list.innerHTML = "";
+    cart.forEach((item,index)=>{
+        list.innerHTML += `
+        <li>
+            ${item.name} - ₹${item.price}
+            <button class="remove" onclick="removeItem(${index})">X</button>
+        </li>`;
+    });
+    document.getElementById("total").innerText = total;
+}
+
+function searchProduct(){
+    let input = document.getElementById("search").value.toLowerCase();
+    let products = document.getElementsByClassName("product");
+    for(let i=0;i<products.length;i++){
+        let title = products[i].getElementsByTagName("h3")[0].innerText.toLowerCase();
+        products[i].style.display = title.includes(input) ? "block" : "none";
+    }
+}
+
+function goToPay(){
+    if(cart.length == 0){
+        alert("Your cart is empty!");
+        return;
+    }
+    document.getElementById("shopPage").style.display = "none";
+    document.getElementById("paymentPage").style.display = "block";
+    document.getElementById("paymentAmount").innerText = total;
+}
+
+function backToShop() {
+    document.getElementById("paymentPage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+}
+
+function processFinalPayment(){
+    let address = document.getElementById("shippingAddress").value.trim();
+    let city = document.getElementById("shippingCity").value.trim();
+    
+    if(address === "" || city === "") {
+        alert("Please enter your complete delivery address!");
+        return;
+    }
+    
+    let selectedMode = document.querySelector('input[name="payMode"]:checked').value;
+    let fullAddress = address + ", " + city;
+    
+    let now = new Date();
+    let dateTimeString = now.toLocaleDateString() + " | " + now.toLocaleTimeString();
+
+    document.getElementById("paymentPage").style.display = "none";
+    document.getElementById("successPage").style.display = "block";
+
+    document.getElementById("receiptDateTime").innerText = dateTimeString;
+    document.getElementById("receiptPaymentMode").innerText = selectedMode;
+    document.getElementById("receiptCustomerName").innerText = globalUser.name;
+    document.getElementById("receiptCustomerPhone").innerText = globalUser.phone;
+    document.getElementById("receiptAddress").innerText = fullAddress;
+    document.getElementById("finalTotal").innerText = total;
+
+    let purchasedList = document.getElementById("purchasedItemsList");
+    purchasedList.innerHTML = "";
+    cart.forEach(item => {
+        purchasedList.innerHTML += `<li>${item.name} - ₹${item.price}</li>`;
+    });
+
+    cart = [];
+    total = 0;
+    updateCart();
+}
+
+// ఇక్కడ కొత్త ఫంక్షన్ యాడ్ చేసాము - ఇది సైన్ అప్ అడగకుండా డైరెక్ట్‌గా షాప్ కి తీసుకెళ్తుంది
+function continueShopping() {
+    document.getElementById("successPage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+    
+    // పాత అడ్రస్ ఇన్‌పుట్స్ ని క్లియర్ చేస్తుంది
+    document.getElementById("shippingAddress").value = "";
+    document.getElementById("shippingCity").value = "";
+}
+</script>
+
+</body>
+</html>

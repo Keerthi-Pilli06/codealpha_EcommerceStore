@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Premium Shopping Store</title>
+
+<style>
+/* --- 1. GLOBAL & THEME STYLING --- */
+:root {
+    --primary-color: #3b82f6; 
+    --primary-hover: #1d4ed8;
+    --success-color: #10b981; 
+    --success-hover: #047857;
+    --danger-color: #ef4444;
+    --dark-bg: #222222;
+    --light-bg: #f8fafc;
+    --text-main: #334155;
+    --admin-color: #8b5cf6; 
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+}
+
+header {
+    background: var(--dark-bg);
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.header-admin-left{
+    position:absolute;
+    left:20px;
+    top:22px;
+    display:none;
+}
+
+.header-btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    border: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+}
+.header-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.header-admin-btn { background: var(--admin-color); }
+.header-admin-btn:hover { background: #7c3aed; }
+.header-logout-btn { background: var(--danger-color); }
+.header-logout-btn:hover { background: #b91c1c; }
+
+#search {
+    width: 50%;
+    padding: 12px 20px;
+    margin-top: 20px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+#search:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* --- 2. SCREENS DISPLAY MANAGEMENT --- */
+#shopPage, #paymentPage, #successPage, #loginFormSection, #signupFormSection, #adminPanelPage {
+    display: none;
+}
+#welcomePage {
+    display: block; 
+}
+
+/* --- 3. WELCOME & AUTH CARD STYLING --- */
+.auth-container {
+    max-width: 450px;
+    margin: 60px auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.auth-container h1 {
+    color: #222;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.auth-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    background: #e2e8f0;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--text-main);
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 0;
+    transition: all 0.2s ease;
+}
+.tab-btn.active {
+    background: white;
+    color: var(--primary-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+button {
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+.btn-block {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+}
+.btn-primary { background: var(--primary-color); color: white; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success-color); color: white; }
+.btn-success:hover { background: var(--success-hover); }
+.btn-admin { background: var(--admin-color); color: white; }
+
+/* --- 4. PRODUCTS GRID --- */
+.container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+    max-width: 900px;
+    margin: auto;
+    margin-bottom: 140px; 
+}
+
+.product {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px gray;
+    transition: transform 0.2s ease;
+    position: relative;
+    cursor: pointer;
+}
+.product:hover { transform: translateY(-5px); }
+.product img { width: 150px; height: 120px; object-fit: cover; border-radius: 8px; }
+.product h3 { margin: 10px 0 5px 0; color: #222; }
+.product p { color: #555; font-size: 14px; margin: 0 0 8px 0; min-height: 34px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.price-tag { font-size: 16px; font-weight: bold; color: #222; margin-bottom: 8px; }
+.rating-stars { color: #f59e0b; margin-bottom: 8px; font-size: 14px; }
+
+/* --- 5. CART PANEL --- */
+.cart {
+    position: fixed;
+    right: 10px;
+    bottom: 50px;
+    background: white;
+    padding: 15px;
+    width: 260px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+    max-height: 50vh;
+    overflow-y: auto;
+    z-index: 100;
+}
+.cart h3 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+.remove { background: var(--danger-color); color: white; padding: 3px 8px; font-size: 12px; float: right; border-radius: 3px; }
+#cartList li { margin-bottom: 10px; list-style: none; border-bottom: 1px solid #eee; padding-bottom: 5px; font-size: 14px; }
+
+/* --- 6. RECEIPT & INVOICE --- */
+.receipt-details {
+    text-align: left;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border: 1px dashed #555;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    background: #f1f1f1;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.payment-option input { margin-right: 15px; transform: scale(1.2); }
+.admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 8px; overflow: hidden; }
+.admin-table th, .admin-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
+.admin-table th { background: #4a5568; color: white; }
+
+/* --- 7. PRODUCT DETAIL MODAL --- */
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
+.modal-content { background-color: white; margin: 5% auto; padding: 25px; border-radius: 12px; width: 85%; max-width: 550px; text-align: left; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+.close-modal { position: absolute; right: 20px; top: 15px; font-size: 28px; font-weight: bold; cursor: pointer; color: #aaa; }
+.close-modal:hover { color: #000; }
+.modal-img { display: block; width: 220px; height: 180px; object-fit: cover; border-radius: 8px; margin: 0 auto 15px auto; }
+.modal-desc-box { background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary-color); margin: 15px 0; font-size: 14px; color: #475569; line-height: 1.6; }
+
+/* --- 8. TOAST NOTIFICATION --- */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 15px;
+    z-index: 2000;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    display: none;
+    animation: fadeInOut 2.5s ease-in-out;
+}
+@keyframes fadeInOut {
+    0% { bottom: 10px; opacity: 0; }
+    15% { bottom: 30px; opacity: 1; }
+    85% { bottom: 30px; opacity: 1; }
+    100% { bottom: 10px; opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="toastMessage" class="toast"></div>
+
+<div id="welcomePage">
+    <div class="auth-container">
+        <h1>Welcome to Shopping Hub</h1>
+        <p style="color: #64748b; margin-bottom: 25px;">Discover amazing products at best prices</p>
+        
+        <div class="auth-tabs">
+            <button class="tab-btn active" id="loginTab" onclick="showAuthTab('login')">Login</button>
+            <button class="tab-btn" id="signupTab" onclick="showAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <div id="loginFormSection" style="display: block;">
+            <div class="form-group">
+    <label>Username / Phone Number / Email ID</label>
+    <input type="text" id="loginUser" placeholder="Enter Username / Phone Number / Email ID">
+</div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password">
+            </div>
+            <button class="btn-block btn-primary" onclick="handleLogin()">Sign In & Shop</button>
+        </div>
+
+        <div id="signupFormSection">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="regPhone" placeholder="Enter 10-digit number">
+            </div>
+            <div class="form-group">
+    <label>Email ID</label>
+    <input type="email" id="regEmail" placeholder="Enter Email ID">
+</div>
+            <div class="form-group">
+                <label>Create Password</label>
+                <input type="password" id="regPass" placeholder="Choose a password">
+            </div>
+            <button class="btn-block btn-success" onclick="handleSignup()">Create Account</button>
+        </div>
+    </div>
+</div>
+
+<div id="shopPage">
+    <header>
+        <h2>My Shopping Store</h2>
+        <div id="welcomeMessage" style="font-size: 15px; margin-top: 5px; color: #74ebd5;"></div>
+        
+        <!-- Left Side -->
+<div class="header-admin-left" id="adminLeft">
+    <button class="header-btn header-admin-btn" onclick="openAdminPanel()">
+        ⚙️ Admin Mode
+    </button>
+</div>
+
+<!-- Right Side -->
+<div class="header-actions" id="headerActionGroup">
+
+    <button class="header-btn" style="background:#0d6efd;" onclick="openOrdersPage()">
+        📦 My Orders
+    </button>
+
+    <button class="header-btn header-logout-btn" onclick="handleLogoutUser()">
+        🕒 Logout
+    </button>
+
+</div>
+        <input type="text" id="search" placeholder="Search products..." onkeyup="searchProduct()">
+    </header>
+
+    <div class="container" id="productList"></div>
+
+    <div class="cart">
+        <h3>Cart</h3>
+        <ul id="cartList" style="padding:0;"></ul>
+        <p><strong>Total: ₹<span id="total">0</span></strong></p>
+        <button class="btn-block" style="background:blue; color:white; margin-top:10px;" onclick="goToPay()">Proceed to Pay</button>
+    </div>
+</div>
+
+<div id="paymentPage">
+    <div class="auth-container" style="max-width: 500px; text-align: left;">
+        <h2>Shipping & Payment</h2>
+        <p>Cart Total: <strong style="color: #3b82f6;">₹<span id="cartAmountDisplay">0</span></strong></p>
+        <hr>
+        
+        <h3>1. Delivery Address</h3>
+        <div class="form-group">
+            <label>Flat / House No / Area</label>
+            <input type="text" id="shippingAddress" placeholder="e.g., Flat 402, Sai Residency">
+        </div>
+        <div class="form-group">
+            <label>City & Pincode</label>
+            <input type="text" id="shippingCity" placeholder="e.g., Hyderabad - 500016">
+        </div>
+
+        <h3>2. Choose Payment Mode</h3>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="PhonePe" checked> PhonePe
+        </label>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="Google Pay"> Google Pay
+        </label>
+        <label class="payment-option">
+            <input type="radio" name="payMode" value="Cash on Delivery"> Cash on Delivery
+        </label>
+
+        <div id="amountFieldSection">
+            <h3>3. Enter Amount to Pay</h3>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="manualPaymentAmount" placeholder="Enter the amount to pay">
+            </div>
+        </div>
+        
+        <button id="paySubmitBtn" class="btn-block btn-primary" style="margin-top: 20px;" onclick="processFinalPayment()">Pay Now</button>
+        <button class="btn-block" style="background: #777; color: white; margin-top: 10px;" onclick="backToShop()">Cancel</button>
+    </div>
+</div>
+
+<div id="successPage">
+    <div class="auth-container" style="max-width: 600px;">
+        <div style="color: green; font-size: 40px; margin-bottom: 10px;">🎉</div>
+        <h2 style="color: green; margin-top: 0;">Order Successful!</h2>
+        <p>Your order has been placed successfully.</p>
+        
+        <div class="receipt-details">
+            <h3 style="text-align: center; margin-top: 0;">ORDER RECEIPT</h3>
+            <hr style="border: 1px dashed #555;">
+            
+            <p><strong>Date & Time:</strong> <span id="receiptDateTime"></span></p>
+            <p><strong>Payment Method:</strong> <span id="receiptPaymentMode"></span></p>
+            
+            <hr style="border: 1px dashed #555;">
+            <h4>Customer Details:</h4>
+            <p><strong>Name:</strong> <span id="receiptCustomerName"></span></p>
+            <p><strong>Phone:</strong> <span id="receiptCustomerPhone"></span></p>
+            <p><strong>Delivery Address:</strong> <span id="receiptAddress"></span></p>
+            
+            <hr style="border: 1px dashed #555;">
+            <h4>Purchased Items:</h4>
+            <ul id="purchasedItemsList" style="padding-left: 20px;"></ul>
+            
+            <hr style="border: 1px solid #222;">
+            <p style="font-size: 18px;"><strong>Total Amount:</strong> <span style="float: right; font-weight: bold;">₹<span id="finalTotal"></span></span></p>
+        </div>
+        
+        <button class="btn-primary" style="margin-top:20px; padding: 12px 25px;" onclick="continueShopping()">Continue Shopping</button>
+    </div>
+</div>
+<div id="ordersPage" style="display:none;">
+
+    <div class="auth-container" style="max-width:1000px;">
+
+        <h2>📦 My Orders</h2>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Products</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersBody"></tbody>
+        </table>
+
+        <button class="btn-block"
+                style="background:#222;color:white;"
+                onclick="closeOrdersPage()">
+            ⬅ Back
+        </button>
+
+    </div>
+
+</div>
+
+<div id="adminPanelPage">
+    <div class="auth-container" style="max-width: 700px; text-align: left;">
+        <h2 style="color: var(--admin-color); margin-top:0;">⚙️ Store Management Admin Panel</h2>
+        <p>Add, monitor, or remove products displayed on the storefront dashboard.</p>
+        <hr>
+        
+        <h3>Add New Product</h3>
+        <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" id="admProdName" placeholder="e.g., Apple AirPods Pro">
+        </div>
+        <div class="form-group">
+            <label>Price (₹)</label>
+            <input type="number" id="admProdPrice" placeholder="e.g., 24990">
+        </div>
+        <div class="form-group">
+            <label>Product Image Source Link (URL / Path)</label>
+            <input type="text" id="admProdImg" placeholder="e.g., images/airpods.jpg">
+        </div>
+        <div class="form-group">
+            <label>Product Specifications / Description</label>
+            <textarea id="admProdDesc" rows="4" placeholder="Enter capacity, specifications, features, warranty etc..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Rating (1 to 5)</label>
+            <input type="number" id="admProdRating" min="1" max="5" step="0.1" placeholder="e.g., 4.5">
+        </div>
+        
+        <button class="btn-block btn-admin" style="padding:12px; font-size:16px;" onclick="addNewProductAdmin()">➕ Add Product to Catalog</button>
+        
+        <h3 style="margin-top: 30px;">Current Inventory Management</h3>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="adminInventoryList"></tbody>
+        </table>
+        
+<div style="display:flex; gap:10px; margin-top:25px;">
+
+    
+
+</div>
+        
+        <button class="btn-block" style="background: #222; color: white; margin-top: 25px;" onclick="closeAdminPanel()">⬅️ Close & Return to Shop</button>
+    </div>
+</div>
+
+
+<!-- PRODUCT DETAIL MODAL -->
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeProductModal()">&times;</span>
+        <img id="modalProductImg" class="modal-img" src="" alt="Product Image">
+        <h2 id="modalProductName" style="text-align:center; margin-top:0;"></h2>
+        <div id="modalProductRating" class="rating-stars" style="text-align:center;"></div>
+        <h3 id="modalProductPrice" style="color: #222; text-align:center; margin: 10px 0;"></h3>
+        
+        <!-- Detailed Info Box -->
+        <div class="modal-desc-box" id="modalProductDesc"></div>
+        
+        <button id="modalAddToCartBtn" class="btn-block btn-success" style="font-size: 16px;">Add to Cart</button>
+    </div>
+</div>
+
+<script>
+let registeredUsers = JSON.parse(localStorage.getItem('storeUsers')) || {}; 
+let globalUser = { name: "Guest User", phone: "Not Provided", isLoggedIn: false }; 
+let cart = [];
+let total = 0;
+
+// EXTENDED PRODUCT DESCRIPTIONS
+let defaultProducts = [
+    { id: 1, name: "Mobile", price: 60000, desc: "Capacity & Storage: 128GB ROM, 6GB RAM.\nDisplay: 6.5-inch Full HD+ AMOLED Display.\nCamera: 48MP + 8MP Dual Rear Camera, 16MP Front.\nBattery: 5000mAh Battery with 18W Fast Charging.\nProcessor: Octa-core High-performance Processor.\nWarranty: 1 Year Brand Warranty.", img: "images/mobile.jpg", rating: 4.5 },
+    { id: 2, name: "Laptop", price: 90000, desc: "Processor: Intel Core i5 12th Gen.\nStorage & Memory: 512GB NVMe SSD, 16GB DDR4 RAM.\nDisplay: 15.6-inch FHD Anti-glare Screen.\nOS: Windows 11 Home Pre-installed.\nBattery Life: Up to 8 hours backup.\nExtra Features: Backlit Keyboard, Fingerprint Reader.\nWarranty: 1 Year Onsite Warranty.", img: "images/laptop.jpg", rating: 4.7 },
+    { id: 3, name: "Headphones", price: 2000, desc: "Type: Over-Ear Wireless Bluetooth Headphones.\nBattery Life: 40 Hours Total Playtime.\nDrivers: 40mm Dynamic Drivers for Deep Bass.\nConnectivity: Bluetooth 5.2 & AUX Mode.\nFeatures: Active Noise Cancellation (ANC), Built-in Mic.\nWarranty: 6 Months Warranty.", img: "images/headphones.jpg", rating: 4.2 },
+    { id: 4, name: "Shoes", price: 2500, desc: "Type: Premium Sports / Running Shoes.\nMaterial: Breathable Mesh Upper with Durable EVA Sole.\nWeight: Ultra Lightweight (approx. 250g).\nComfort: Cushion-track technology for shock absorption.\nSize Options: Available in sizes 6 to 11 UK.\nCare: Washable and slip-resistant design.", img: "images/shoes.jpg", rating: 4.0 },
+    { id: 5, name: "Bag", price: 1500, desc: "Capacity: 35 Liters Large Volume Space.\nMaterial: Water-resistant Polyester Fabric.\nPockets: 3 Main Compartments + 1 Laptop Sleeve (up to 15.6 inch).\nComfort: Padded Shoulder Straps & Back Mesh Ventilation.\nExtra: Side Bottle Holders & Front Organizer Pocket.", img: "images/bag.jpg", rating: 4.3 },
+    { id: 6, name: "Camera", price: 40000, desc: "Type: 24.2 Megapixel DSLR Digital Camera.\nSensor: APS-C CMOS Sensor with DIGIC 4+ Image Processor.\nVideo Resolution: Full HD 1080p Video Recording at 30fps.\nConnectivity: In-built Wi-Fi, NFC, and Bluetooth.\nLens Kit: EF-S 18-55mm f/3.5-5.6 IS II Lens.\nWarranty: 2 Years Brand Warranty.", img: "images/camera.jpg", rating: 4.6 },
+    { id: 7, name: "Tablet", price: 12000, desc: "Display: 10.1-inch High Definition Screen.\nStorage: 64GB Internal Storage (Expandable up to 256GB), 4GB RAM.\nBattery: 7000mAh Heavy Duty Battery.\nOperating System: Android 13.\nConnectivity: Dual Sim 4G VoLTE Support + Wi-Fi.\nProcessor: Quad-core 2.0 GHz Processor.", img: "images/tablet.jpg", rating: 4.1 },
+    { id: 8, name: "Fitness Band", price: 2499, desc: "Display: 1.47-inch Curved AMOLED Touch Screen.\nHealth Sensors: 24/7 Heart Rate Monitor, SpO2 Blood Oxygen Tracker.\nSports Modes: 30+ Professional Workout Modes.\nBattery: Up to 14 Days Battery Life on a single charge.\nWater Proof: 5ATM Water Resistant up to 50 meters.", img: "images/fitnessband.jpg", rating: 4.4 },
+    { id: 9, name: "Power Bank", price: 1999, desc: "Capacity: 20000mAh High-Density Lithium Polymer.\nOutput: 22.5W Ultra Fast Charging Capability.\nPorts: Triple Output Ports (2 USB-A, 1 USB-C PD Input/Output).\nProtection: 12-layer advanced circuit chip protection.\nDesign: Matte finish, scratch-resistant body.", img: "images/powerbank.jpg", rating: 4.3 },
+    { id: 10, name: "Smart Bulb", price: 799, desc: "Power: 9-Watt Smart LED Bulb.\nColors: 16 Million Colors combinations (RGB + Warm White).\nControl: Wi-Fi Controlled via Smartphone App.\nCompatibility: Works with Amazon Alexa & Google Assistant.\nLifespan: Up to 25,000 Hours long lasting run.", img: "images/smartbulb.jpg", rating: 4.0 },
+    { id: 11, name: "Keyboard", price: 1499, desc: "Type: Wired Mechanical Feel Gaming Keyboard.\nBacklight: Customizable Rainbow RGB LED Backlit keys.\nAnti-Ghosting: 19 Anti-ghosting Conflict-free Keys.\nDurability: 50 Million Keystrokes Life.\nInterface: Gold-plated USB connector plug-and-play.", img: "images/keyboard.jpg", rating: 4.5 }
+];
+
+let productsData = JSON.parse(localStorage.getItem('storeInventory')) || defaultProducts;
+let activePreviousScreen = "welcomePage";
+
+function showToast(message) {
+    let toast = document.getElementById("toastMessage");
+    toast.innerText = message;
+    toast.style.display = "block";
+    
+    toast.style.animation = 'none';
+    toast.offsetHeight; 
+    toast.style.animation = null;
+    
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 2500);
+}
+
+function showAuthTab(type) {
+    let loginTab = document.getElementById("loginTab");
+    let signupTab = document.getElementById("signupTab");
+    let loginForm = document.getElementById("loginFormSection");
+    let signupForm = document.getElementById("signupFormSection");
+
+    if(type === 'login') {
+        loginTab.classList.add("active");
+        signupTab.classList.remove("active");
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+    } else {
+        signupTab.classList.add("active");
+        loginTab.classList.remove("active");
+        signupForm.style.display = "block";
+        loginForm.style.display = "none";
+    }
+}
+function handleSignup() {
+
+    let name = document.getElementById("regName").value.trim();
+    let phone = document.getElementById("regPhone").value.trim();
+    let email = document.getElementById("regEmail").value.trim().toLowerCase();
+    let pass = document.getElementById("regPass").value.trim();
+
+    if(name === "" || phone === "" || email === "" || pass === "") {
+        alert("Please fill in all the fields!");
+        return;
+    }
+
+    if(phone.length < 10) {
+        alert("Please enter a valid 10-digit mobile number!");
+        return;
+    }
+
+    let searchKey = name.toLowerCase();
+
+    if(registeredUsers[searchKey]) {
+        alert("You already have an account with this username!");
+        return;
+    }
+
+    registeredUsers[searchKey] = {
+        fullName: name,
+        phone: phone,
+        email: email,
+        password: pass
+    };
+
+    localStorage.setItem("storeUsers", JSON.stringify(registeredUsers));
+
+    alert("Account Created Successfully!");
+
+    document.getElementById("regName").value = "";
+    document.getElementById("regPhone").value = "";
+    document.getElementById("regEmail").value = "";
+    document.getElementById("regPass").value = "";
+
+    showAuthTab("login");
+}
+
+function handleLogin() {
+
+    let loginInput = document.getElementById("loginUser").value.trim().toLowerCase();
+    let pass = document.getElementById("loginPass").value.trim();
+
+    if (loginInput === "" || pass === "") {
+        alert("Please enter Username / Phone Number / Email ID and Password!");
+        return;
+    }
+
+    let foundUser = null;
+
+    for (let key in registeredUsers) {
+
+        let user = registeredUsers[key];
+
+        if (
+            key === loginInput ||
+            user.phone === loginInput ||
+            user.email === loginInput
+        ) {
+            foundUser = user;
+            break;
+        }
+    }
+
+    if (foundUser && foundUser.password === pass) {
+
+        globalUser.name = foundUser.fullName;
+        globalUser.phone = foundUser.phone;
+        globalUser.isLoggedIn = true;
+
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+
+        enterShop();
+
+    } else {
+        alert("Invalid Username / Phone Number / Email ID or Password!");
+    }
+}
+
+function enterShop() {
+    document.getElementById("welcomePage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+    document.getElementById("welcomeMessage").innerText = `Welcome, ${globalUser.name}`;
+    document.getElementById("headerActionGroup").style.display = "flex";
+    document.getElementById("adminLeft").style.display = "block";
+    renderProductsDisplay();
+}
+
+function handleLogoutUser() {
+    if(confirm("Are you sure you want to Logout?")) {
+        cart = [];
+        total = 0;
+        globalUser.isLoggedIn = false; 
+        updateCart();
+        document.getElementById("shopPage").style.display = "none";
+        document.getElementById("welcomePage").style.display = "block";
+        document.getElementById("headerActionGroup").style.display = "none";
+        document.getElementById("adminLeft").style.display = "none";
+        showAuthTab('login');
+    }
+}
+
+function generateStars(rating) {
+    let stars = '';
+    let fullStars = Math.floor(rating || 4);
+    for(let i=0; i<fullStars; i++) stars += '★ ';
+    if(rating % 1 !== 0) stars += '½ ';
+    return stars + ` (${rating || 4})`;
+}
+
+function renderProductsDisplay() {
+    let container = document.getElementById("productList");
+    container.innerHTML = "";
+    
+    productsData.forEach((prod, index) => {
+        // Formatted short preview for card view
+        let previewText = prod.desc.split('\n')[0];
+        
+        container.insertAdjacentHTML('beforeend', `
+            <div class="product" onclick="openProductModal(${index}, event)">
+                <img src="${prod.img}" onerror="this.src='https://placehold.co/150x120?text=${prod.name}'">
+                <h3>${prod.name}</h3>
+                <div class="rating-stars">${generateStars(prod.rating)}</div>
+                <p>${previewText}</p>
+                <div class="price-tag">₹${prod.price}</div>
+                <button class="btn-success" style="background: green;" onclick="event.stopPropagation(); addToCart('${prod.name.replace(/'/g, "\\'")}', ${prod.price})">Add</button>
+            </div>
+        `);
+    });
+}
+
+function openProductModal(index, event) {
+    let prod = productsData[index];
+    document.getElementById("modalProductImg").src = prod.img;
+    document.getElementById("modalProductImg").onerror = function() { this.src = 'https://placehold.co/250x200?text=' + prod.name; };
+    document.getElementById("modalProductName").innerText = prod.name;
+    document.getElementById("modalProductRating").innerHTML = "Rating: " + generateStars(prod.rating);
+    document.getElementById("modalProductPrice").innerText = "Price: ₹" + prod.price;
+    
+    // Convert new lines to HTML line breaks for proper multi-line description display
+    let formattedDescription = prod.desc.replace(/\n/g, '<br>');
+    document.getElementById("modalProductDesc").innerHTML = "<strong>Product Details:</strong><br>" + formattedDescription;
+    
+    let actionBtn = document.getElementById("modalAddToCartBtn");
+    actionBtn.onclick = function() {
+        addToCart(prod.name, prod.price);
+        closeProductModal();
+    };
+    
+    document.getElementById("productModal").style.display = "block";
+}
+
+function closeProductModal() {
+    document.getElementById("productModal").style.display = "none";
+}
+
+function addToCart(name, price){
+    cart.push({name, price});
+    total += price;
+    updateCart();
+    showToast(`${name} added to cart!`);
+}
+
+function removeItem(index){
+    total -= cart[index].price;
+    cart.splice(index,1);
+    updateCart();
+}
+
+function updateCart(){
+    let list = document.getElementById("cartList");
+    list.innerHTML = "";
+    cart.forEach((item,index)=>{
+        list.insertAdjacentHTML('beforeend', `
+        <li>
+            ${item.name} - ₹${item.price}
+            <button class="remove" onclick="removeItem(${index})">X</button>
+        </li>`);
+    });
+    document.getElementById("total").innerText = total;
+}
+
+function searchProduct(){
+    let input = document.getElementById("search").value.toLowerCase();
+    let products = document.getElementsByClassName("product");
+    for(let i=0;i<products.length;i++){
+        let title = products[i].getElementsByTagName("h3")[0].innerText.toLowerCase();
+        products[i].style.display = title.includes(input) ? "block" : "none";
+    }
+}
+
+function goToPay(){
+    if(cart.length == 0){
+        alert("Your cart is empty!");
+        return;
+    }
+    document.getElementById("shopPage").style.display = "none";
+    document.getElementById("paymentPage").style.display = "block";
+    document.getElementById("cartAmountDisplay").innerText = total;
+    document.getElementById("manualPaymentAmount").value = ""; 
+    
+    document.querySelector('input[name="payMode"][value="PhonePe"]').checked = true;
+    togglePayAmountField(true);
+}
+
+// Fixed event listener hook for pay radio buttons
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'payMode') {
+        if (e.target.value === 'Cash on Delivery') {
+            togglePayAmountField(false);
+        } else {
+            togglePayAmountField(true);
+        }
+    }
+});
+
+function togglePayAmountField(showField) {
+    let amountSection = document.getElementById("amountFieldSection");
+    let submitBtn = document.getElementById("paySubmitBtn");
+    
+    if(showField) {
+        amountSection.style.display = "block";
+        submitBtn.innerText = "Pay Now";
+    } else {
+        amountSection.style.display = "none";
+        submitBtn.innerText = "Confirm Order";
+    }
+}
+
+function backToShop() {
+    document.getElementById("paymentPage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+}
+function processFinalPayment(){
+
+    let address = document.getElementById("shippingAddress").value.trim();
+    let city = document.getElementById("shippingCity").value.trim();
+    let selectedMode = document.querySelector('input[name="payMode"]:checked').value;
+
+    if(address=="" || city==""){
+        alert("Please enter your delivery address!");
+        return;
+    }
+
+    // PhonePe / GooglePay
+    if(selectedMode!="Cash on Delivery"){
+
+        let enteredAmount=parseInt(document.getElementById("manualPaymentAmount").value);
+
+        if(isNaN(enteredAmount)){
+            alert("Enter payment amount!");
+            return;
+        }
+
+        if(enteredAmount!=total){
+            alert("Please enter correct amount!");
+            return;
+        }
+
+        let pin=prompt("Enter 4 Digit UPI PIN");
+
+        if(pin==null) return;
+
+        if(pin.length!=4){
+            alert("Invalid PIN");
+            return;
+        }
+
+        alert("Payment Successful ✅");
+    }
+
+    // COD
+    else{
+        alert("Order Confirmed ✅");
+    }
+
+    let fullAddress=address+", "+city;
+
+    let now=new Date();
+
+    document.getElementById("paymentPage").style.display="none";
+    document.getElementById("successPage").style.display="block";
+
+    document.getElementById("receiptDateTime").innerText=now.toLocaleString();
+    document.getElementById("receiptPaymentMode").innerText=selectedMode;
+    document.getElementById("receiptCustomerName").innerText=globalUser.name;
+    document.getElementById("receiptCustomerPhone").innerText=globalUser.phone;
+    document.getElementById("receiptAddress").innerText=fullAddress;
+    document.getElementById("finalTotal").innerText=total;
+
+    let purchasedList=document.getElementById("purchasedItemsList");
+    purchasedList.innerHTML="";
+
+    cart.forEach(item=>{
+        purchasedList.innerHTML+=`<li>${item.name} - ₹${item.price}</li>`;
+    });
+    let orderReceiptRecord = {
+    orderID: "ORD-" + Math.floor(100000 + Math.random() * 900000),
+    customer: globalUser.name,
+    phone: globalUser.phone,
+    address: fullAddress,
+    paymentMode: selectedMode,
+    grandTotal: total,
+    items: [...cart]
+};
+
+let existingOrders = JSON.parse(localStorage.getItem("storeOrdersLog")) || [];
+existingOrders.push(orderReceiptRecord);
+localStorage.setItem("storeOrdersLog", JSON.stringify(existingOrders));
+
+
+    cart=[];
+    total=0;
+    updateCart();
+}
+
+function continueShopping() {
+    document.getElementById("successPage").style.display = "none";
+    document.getElementById("shopPage").style.display = "block";
+    document.getElementById("shippingAddress").value = "";
+    document.getElementById("shippingCity").value = "";
+}
+
+/* ================= ADMIN MANAGEMENT ================= */
+function openAdminPanel() {
+    if(!globalUser.isLoggedIn) {
+        alert("Access Denied! Please Login first to use Admin Mode.");
+        return;
+    }
+
+    let pages = ["welcomePage", "shopPage", "paymentPage", "successPage"];
+    pages.forEach(p => {
+        if(document.getElementById(p).style.display === "block" || (p === "welcomePage" && document.getElementById(p).style.display === "")) {
+            activePreviousScreen = p;
+            document.getElementById(p).style.display = "none";
+        }
+    });
+
+    document.getElementById("adminPanelPage").style.display = "block";
+   renderAdminInventoryTable();
+
+}
+
+function closeAdminPanel() {
+    document.getElementById("adminPanelPage").style.display = "none";
+    document.getElementById(activePreviousScreen).style.display = "block";
+    renderAdminInventoryTable();
+
+}
+
+function renderAdminInventoryTable() {
+    let tbody = document.getElementById("adminInventoryList");
+    tbody.innerHTML = "";
+    
+    productsData.forEach((prod, index) => {
+        let firstLine = prod.desc.split('\n')[0];
+        tbody.insertAdjacentHTML('beforeend', `
+            <tr>
+                <td><strong>${prod.name}</strong><br><small style="color:#666">${firstLine}</small></td>
+                <td>₹${prod.price}</td>
+                <td><button style="background:var(--danger-color); color:white; padding:5px 10px;" onclick="deleteProductAdmin(${index})">Delete</button></td>
+            </tr>
+        `);
+    });
+}
+function showOrders() {
+
+    let tbody = document.getElementById("ordersBody");
+    tbody.innerHTML = "";
+
+    let orders = JSON.parse(localStorage.getItem("storeOrdersLog")) || [];
+
+    // Login ayina user orders matrame
+    let userOrders = orders.filter(order => order.phone === globalUser.phone);
+
+    if (userOrders.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center;">
+                    No Orders Found
+                </td>
+            </tr>`;
+        return;
+    }
+
+    userOrders.forEach(order => {
+
+        let items = "";
+
+        order.items.forEach(item => {
+            items += item.name + "<br>";
+        });
+
+        let status =
+            order.paymentMode === "Cash on Delivery"
+            ? "Order Confirmed"
+            : "Payment Successful";
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${order.orderID}</td>
+            <td>${order.customer}</td>
+            <td>${order.phone}</td>
+            <td>${items}</td>
+            <td>₹${order.grandTotal}</td>
+            <td>${order.paymentMode}</td>
+            <td>${status}</td>
+        </tr>`;
+    });
+}
+
+function openOrdersPage(){
+    document.getElementById("shopPage").style.display="none";
+    document.getElementById("ordersPage").style.display="block";
+    showOrders();
+}
+
+function closeOrdersPage(){
+    document.getElementById("ordersPage").style.display="none";
+    document.getElementById("shopPage").style.display="block";
+}
+function openPhonePe(){
+    dfocument.getElementById("phonepeBox").style.display="block";
+}
+
+function closePhonePe(){
+    document.getElementById("phonepeBox").style.display="none";
+    document.getElementById("paySection").style.display="none";
+    document.getElementById("pin").value="";
+}
+
+function verifyPin(){
+    let pin = document.getElementById("pin").value;
+
+    if(pin.length == 4){
+        document.getElementById("paySection").style.display="block";
+    }else{
+        alert("Please enter 4 digit PIN");
+    }
+}
+
+function payNow(){
+    alert("Payment Successful ✅");
+    closePhonePe();
+}
+
+function addNewProductAdmin() {
+    let name = document.getElementById("admProdName").value.trim();
+    let price = parseInt(document.getElementById("admProdPrice").value);
+    let img = document.getElementById("admProdImg").value.trim();
+    let desc = document.getElementById("admProdDesc").value.trim();
+    let rating = parseFloat(document.getElementById("admProdRating").value) || 4.0;
+    
+    if(name === "" || isNaN(price) || img === "" || desc === "") {
+        alert("Please complete all fields!");
+        return;
+    }
+    
+    let newId = productsData.length > 0 ? productsData[productsData.length - 1].id + 1 : 1;
+    
+    productsData.push({
+        id: newId,
+        name: name,
+        price: price,
+        desc: desc,
+        img: img,
+        rating: rating
+    });
+    
+    localStorage.setItem('storeInventory', JSON.stringify(productsData));
+    alert("New product added successfully!");
+    
+    document.getElementById("admProdName").value = "";
+    document.getElementById("admProdPrice").value = "";
+    document.getElementById("admProdImg").value = "";
+    document.getElementById("admProdDesc").value = "";
+    document.getElementById("admProdRating").value = "";
+    
+    renderAdminInventoryTable();
+}
+
+function deleteProductAdmin(index) {
+    if(confirm(`Are you sure you want to remove "${productsData[index].name}"?`)) {
+        productsData.splice(index, 1);
+        localStorage.setItem('storeInventory', JSON.stringify(productsData));
+        renderAdminInventoryTable();
+    }
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById("productModal");
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+renderProductsDisplay();
+</script>
+
+</body>
+</html>
